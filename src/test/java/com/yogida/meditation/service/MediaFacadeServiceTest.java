@@ -6,6 +6,7 @@ import com.yogida.meditation.dto.MediaUpdateRequest;
 import com.yogida.meditation.dto.S3ObjectDto;
 import com.yogida.meditation.entity.MediaEntity;
 import com.yogida.meditation.entity.S3ObjectEntity;
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import com.yogida.meditation.repository.MediaRepository;
 import org.junit.jupiter.api.Test;
@@ -81,7 +82,8 @@ class MediaFacadeServiceTest {
                 pictureFile,
                 null,
                 null,
-                false
+                false,
+                MediaLanguage.en
         );
 
         // The key is generated server-side now, so it cannot be matched as a literal.
@@ -90,13 +92,14 @@ class MediaFacadeServiceTest {
         when(s3ObjectService.createMediaObject(eq("audio"), anyString())).thenReturn(mediaObject);
         when(mediaPictureStorageService.uploadPicture(eq(pictureFile))).thenReturn(pictureObject);
         when(mediaApi.create(mediaUpdateRequestCaptor.capture()))
-                .thenReturn(new MediaDto(15L, "Focus", "audio", s3ObjectDto(mediaObject), MediaStatus.ACTIVE, "desc", null, null, null, null, 180, 0.0, false, false, null, false, null));
+                .thenReturn(new MediaDto(15L, "Focus", "audio", s3ObjectDto(mediaObject), MediaStatus.ACTIVE, "desc", null, null, null, null, 180, 0.0, false, false, null, MediaLanguage.en, false, null));
         when(mediaDurationApi.extractDurationSeconds(audioFile)).thenReturn(180);
 
         mediaFacadeService.create(request);
 
         assertThat(mediaUpdateRequestCaptor.getValue().mediaObjectId()).isEqualTo(31L);
         assertThat(mediaUpdateRequestCaptor.getValue().pictureObjectId()).isEqualTo(32L);
+        assertThat(mediaUpdateRequestCaptor.getValue().language()).isEqualTo(MediaLanguage.en);
     
         // The key must be generated, not taken from the upload's filename: two media items whose
         // files are both called "focus.mp3" used to resolve to one R2 object, so the second
@@ -133,7 +136,8 @@ class MediaFacadeServiceTest {
                 pictureFile,
                 null,
                 null,
-                false
+                false,
+                null
         );
 
         when(s3ObjectService.createMediaObject(eq("audio"), anyString()))

@@ -75,3 +75,5 @@ databaseChangeLog:
       file: db/changelog/changes/037-tighten-favourite-and-review-integrity.yaml
   - include:
       file: db/changelog/changes/038-drop-media-bucket-name.yaml
+  - include:
+      file: db/changelog/changes/039-add-media-language.yaml

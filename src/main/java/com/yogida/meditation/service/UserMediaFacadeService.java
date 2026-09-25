@@ -3,6 +3,7 @@ package com.yogida.meditation.service;
 import com.yogida.meditation.dto.MediaDto;
 import com.yogida.meditation.entity.AppUserEntity;
 import com.yogida.meditation.entity.MediaEntity;
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import com.yogida.meditation.exception.EntityNotFoundException;
 import com.yogida.meditation.assembler.MediaUserAssembler;
@@ -28,21 +29,25 @@ public class UserMediaFacadeService {
     private final MediaUserAssembler mediaUserAssembler;
 
     /**
-     * Returns all active media with entitlement applied for the current user.
+     * Returns all active media in one language with entitlement applied for the current user.
      * Each media item has isPremium set based on the user's subscriptions.
      * Premium media without user entitlement have their URLs withheld.
      *
+     * @param language the catalogue language; items recorded in any other language are left out
      * @return list of media DTOs with entitlement applied
      */
     @Transactional(readOnly = true)
-    public List<MediaDto> findAllActive() {
+    public List<MediaDto> findAllActive(MediaLanguage language) {
         AppUserEntity currentUser = currentUserService.getCurrentUserOrThrow();
-        List<MediaEntity> allActive = mediaRepository.findAllByStatusEqualsOrderByIdAsc(MediaStatus.ACTIVE);
+        List<MediaEntity> allActive =
+            mediaRepository.findAllByStatusAndLanguageOrderByIdAsc(MediaStatus.ACTIVE, language);
         return mediaUserAssembler.toDtoListForUser(allActive, currentUser);
     }
 
     /**
      * Returns a single active media by ID with entitlement applied for the current user.
+     * Not filtered by language: favourites, downloads and links reach an item whatever the
+     * catalogue language currently is.
      *
      * @param id the media ID
      * @return Optional containing the user-facing media DTO if found and active

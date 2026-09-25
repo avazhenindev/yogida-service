@@ -1,5 +1,6 @@
 package com.yogida.meditation.dto;
 
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,7 +9,8 @@ import java.util.List;
 
 /**
  * Request body for updating a media catalog entry.
- * If {@code status} is {@code null}, the existing status is preserved.
+ * If {@code status} or {@code language} is {@code null}, the existing value is preserved
+ * (on create: {@link MediaStatus#ACTIVE} and {@link MediaLanguage#DEFAULT}).
  * Media and picture object metadata is referenced by S3 object id.
  */
 public record MediaUpdateRequest(
@@ -20,7 +22,8 @@ public record MediaUpdateRequest(
         MediaStatus status,
         @NotNull Integer durationSeconds,
         List<Long> tagIds,
-        boolean requiresPremiumSubscription
+        boolean requiresPremiumSubscription,
+        MediaLanguage language
 ) {
 
     /**
@@ -41,7 +44,8 @@ public record MediaUpdateRequest(
                 source.status(),
                 durationSeconds,
                 source.tagIds(),
-                source.requiresPremiumSubscription());
+                source.requiresPremiumSubscription(),
+                source.language());
     }
 }
 

@@ -1,6 +1,7 @@
 package com.yogida.meditation.repository;
 
 import com.yogida.meditation.entity.MediaEntity;
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -34,10 +35,11 @@ public interface MediaRepository extends JpaRepository<MediaEntity, Long> {
 
     /**
      * User-facing listing, same graph and same reasoning as above — the mobile home screen also
-     * consumes this positionally.
+     * consumes this positionally. The catalogue is served one language at a time; see
+     * {@code idx_media_status_language}.
      */
     @EntityGraph(attributePaths = {"mediaObject", "pictureObject", "category"})
-    List<MediaEntity> findAllByStatusEqualsOrderByIdAsc(MediaStatus status);
+    List<MediaEntity> findAllByStatusAndLanguageOrderByIdAsc(MediaStatus status, MediaLanguage language);
 
     /**
      * Resolves the media owning an S3 object.

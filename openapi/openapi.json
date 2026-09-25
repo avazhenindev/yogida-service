@@ -472,6 +472,13 @@
             "format": "binary",
             "type": "string"
           },
+          "language": {
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "type": "string"
+          },
           "name": {
             "minLength": 1,
             "type": "string"
@@ -540,6 +547,13 @@
           "isPremium": {
             "type": "boolean"
           },
+          "language": {
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "type": "string"
+          },
           "mediaObject": {
             "$ref": "#/components/schemas/S3ObjectDto"
           },
@@ -591,6 +605,13 @@
           },
           "file": {
             "format": "binary",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "ru",
+              "en"
+            ],
             "type": "string"
           },
           "name": {
@@ -2012,8 +2033,24 @@
     },
     "/media": {
       "get": {
-        "description": "Returns all media catalog entries with ACTIVE status.",
+        "description": "Returns the media catalog entries with ACTIVE status recorded in the requested language.",
         "operationId": "listActiveMedia",
+        "parameters": [
+          {
+            "description": "Catalogue language (ISO 639-1). Defaults to ru.",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "default": "ru",
+              "enum": [
+                "ru",
+                "en"
+              ],
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -2027,6 +2064,19 @@
               }
             },
             "description": "Media list retrieved"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MediaDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Unsupported language"
           }
         },
         "summary": "List all active media",

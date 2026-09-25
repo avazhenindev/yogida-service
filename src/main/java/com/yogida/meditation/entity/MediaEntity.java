@@ -1,5 +1,6 @@
 package com.yogida.meditation.entity;
 
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -59,6 +60,10 @@ public class MediaEntity {
 
     @Column(name = "duration_seconds", nullable = false)
     private Integer durationSeconds;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "language", nullable = false, length = 2)
+    private MediaLanguage language = MediaLanguage.DEFAULT;
 
     @BatchSize(size = 30)
     @ToString.Exclude

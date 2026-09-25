@@ -1,5 +1,6 @@
 package com.yogida.meditation.dto;
 
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +15,7 @@ import java.util.List;
  * If {@code picture} is provided, it replaces the existing picture object and stores
  * the configured public picture URL when available.
  * If {@code durationSeconds} is omitted and a new file is provided, duration is extracted automatically.
+ * If {@code language} is {@code null}, the existing language is preserved.
  */
 public record MediaFileUpdateRequest(
         @NotBlank String name,
@@ -25,6 +27,7 @@ public record MediaFileUpdateRequest(
         MultipartFile picture,
         Integer durationSeconds,
         List<Long> tagIds,
-        boolean requiresPremiumSubscription
+        boolean requiresPremiumSubscription,
+        MediaLanguage language
 ) implements MediaWriteRequest {}
 

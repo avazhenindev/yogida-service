@@ -1,5 +1,6 @@
 package com.yogida.meditation.dto;
 
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -13,6 +14,7 @@ import java.util.List;
  * If {@code picture} is provided, it is uploaded to the Cloudflare R2 picture bucket
  * and stored as a public URL when a public picture base URL is configured.
  * If {@code durationSeconds} is omitted, the backend extracts it automatically from the uploaded file.
+ * If {@code language} is {@code null}, defaults to {@link MediaLanguage#DEFAULT}.
  */
 public record MediaCreateRequest(
         @NotBlank String name,
@@ -24,6 +26,7 @@ public record MediaCreateRequest(
         MultipartFile picture,
         Integer durationSeconds,
         List<Long> tagIds,
-        boolean requiresPremiumSubscription
+        boolean requiresPremiumSubscription,
+        MediaLanguage language
 ) implements MediaWriteRequest {}
 

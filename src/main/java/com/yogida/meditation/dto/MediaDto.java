@@ -1,5 +1,6 @@
 package com.yogida.meditation.dto;
 
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -47,6 +48,8 @@ public class MediaDto {
     /** Admin-facing flag: whether this media requires a premium subscription. Not set in user-facing responses. */
     private Boolean requiresPremiumSubscription;
     private List<String> tags;
+    /** The language the item is recorded in. The mobile catalogue lists one language at a time. */
+    private MediaLanguage language;
 
     /**
      * Whether the current user has marked this media as a favourite.

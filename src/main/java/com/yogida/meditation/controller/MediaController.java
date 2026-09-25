@@ -3,6 +3,7 @@ package com.yogida.meditation.controller;
 import com.yogida.meditation.controller.api.MediaControllerApi;
 import com.yogida.meditation.dto.MediaDto;
 import com.yogida.meditation.dto.S3ObjectDto;
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.exception.EntityNotFoundException;
 import com.yogida.meditation.service.SecureStreamService;
 import com.yogida.meditation.service.UserMediaFacadeService;
@@ -21,8 +22,8 @@ public class MediaController implements MediaControllerApi {
     private final SecureStreamService secureStreamService;
 
     @Override
-    public ResponseEntity<List<MediaDto>> getAll() {
-        return ResponseEntity.ok(userMediaFacadeService.findAllActive());
+    public ResponseEntity<List<MediaDto>> getAll(MediaLanguage language) {
+        return ResponseEntity.ok(userMediaFacadeService.findAllActive(language));
     }
 
     @Override

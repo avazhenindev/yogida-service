@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: 039-1-add-media-language-column
+      author: yogida
+      comment: >
+        Each media row is recorded in exactly one language; a translation is a separate row with
+        its own audio. Every existing row was authored in Russian, so the constant default fills
+        them in place (no table rewrite on Postgres 11+) and also covers any insert path that does
+        not set the column.
+
+        The CHECK mirrors the MediaLanguage enum for the same reason 037 constrains
+        favourite.content_type: the database should not accept a value the application cannot
+        handle. Adding a language requires extending it in a new changeset.
+      changes:
+        - addColumn:
+            tableName: media
+            columns:
+              - column:
+                  name: language
+                  type: VARCHAR(2)
+                  defaultValue: ru
+                  constraints:
+                    nullable: false
+        - sql:
+            sql: ALTER TABLE media ADD CONSTRAINT chk_media_language CHECK (language IN ('ru', 'en'));
+      rollback:
+        - sql:
+            sql: ALTER TABLE media DROP CONSTRAINT IF EXISTS chk_media_language;
+        - dropColumn:
+            tableName: media
+            columnName: language
+
+  - changeSet:
+      id: 039-2-index-media-status-language
+      author: yogida
+      comment: >
+        Covers the mobile catalogue query, which now filters on both status and language.
+      changes:
+        - createIndex:
+            tableName: media
+            indexName: idx_media_status_language
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: language
+      rollback:
+        - dropIndex:
+            tableName: media
+            indexName: idx_media_status_language

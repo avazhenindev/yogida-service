@@ -2,6 +2,7 @@ package com.yogida.meditation.controller.api;
 
 import com.yogida.meditation.dto.MediaDto;
 import com.yogida.meditation.dto.S3ObjectDto;
+import com.yogida.meditation.enums.MediaLanguage;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -19,11 +20,21 @@ import java.util.Map;
 @RequestMapping("/media")
 public interface MediaControllerApi {
 
-    @Operation(summary = "List all active media", description = "Returns all media catalog entries with ACTIVE status.",
+    @Operation(summary = "List all active media",
+            description = "Returns the media catalog entries with ACTIVE status recorded in the requested language.",
             operationId = "listActiveMedia")
-    @ApiResponses(@ApiResponse(responseCode = "200", description = "Media list retrieved"))
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Media list retrieved"),
+        @ApiResponse(responseCode = "400", description = "Unsupported language")
+    })
     @GetMapping
-    ResponseEntity<List<MediaDto>> getAll();
+    ResponseEntity<List<MediaDto>> getAll(
+        // Defaults to ru rather than "every language": app builds released before this
+        // parameter existed send none and render a Russian UI, so they must keep getting
+        // exactly the catalogue they always did.
+        @Parameter(description = "Catalogue language (ISO 639-1). Defaults to ru.",
+                   schema = @Schema(implementation = MediaLanguage.class, defaultValue = "ru"))
+        @RequestParam(name = "language", required = false, defaultValue = "ru") MediaLanguage language);
 
     @Operation(summary = "Get media by ID", description = "Returns a single media item by its database ID.",
             operationId = "getMediaById")

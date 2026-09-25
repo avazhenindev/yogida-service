@@ -6,6 +6,7 @@ import com.yogida.meditation.entity.MediaEntity;
 import com.yogida.meditation.entity.MediaCategoryEntity;
 import com.yogida.meditation.entity.S3ObjectEntity;
 import com.yogida.meditation.entity.TagEntity;
+import com.yogida.meditation.enums.MediaLanguage;
 import com.yogida.meditation.enums.MediaStatus;
 import com.yogida.meditation.exception.EntityNotFoundException;
 import com.yogida.meditation.repository.Repositories;
@@ -62,6 +63,7 @@ public class MediaService {
         entity.setDurationSeconds(request.durationSeconds());
         entity.setRequiresPremiumSubscription(request.requiresPremiumSubscription());
         entity.setTags(resolveTags(request.tagIds()));
+        entity.setLanguage(request.language() != null ? request.language() : MediaLanguage.DEFAULT);
         entity.setCreatedAt(LocalDateTime.now());
         return mediaMapper.toDto(mediaRepository.save(entity));
     }
@@ -82,6 +84,9 @@ public class MediaService {
         entity.setRequiresPremiumSubscription(request.requiresPremiumSubscription());
         if (request.tagIds() != null) {
             entity.setTags(resolveTags(request.tagIds()));
+        }
+        if (request.language() != null) {
+            entity.setLanguage(request.language());
         }
         entity.setUpdatedAt(LocalDateTime.now());
         return mediaMapper.toDto(mediaRepository.save(entity));
